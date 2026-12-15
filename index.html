@@ -1,0 +1,2891 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lvory music — Monochrome Liquid Glass</title>
+    <style>
+        /* =========================================
+           1. TEMA MONOCHROME LIQUID GLASS
+           ========================================= */
+        :root {
+            --bg-main: #070708;
+            --bg-orb-1: rgba(255, 255, 255, 0.14);
+            --bg-orb-2: rgba(255, 255, 255, 0.06);
+            --glass-bg: rgba(255, 255, 255, 0.06);
+            --glass-hover: rgba(255, 255, 255, 0.12);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.62);
+            --accent: #ffffff;
+            --accent-text: #000000;
+            --dock-bg: rgba(18, 18, 22, 0.86);
+            --drawer-bg: rgba(14, 14, 18, 0.94);
+            --online-dot: #22c55e;
+        }
+
+        body.light-mode {
+            --bg-main: #eef0f3;
+            --bg-orb-1: rgba(0, 0, 0, 0.1);
+            --bg-orb-2: rgba(0, 0, 0, 0.05);
+            --glass-bg: rgba(255, 255, 255, 0.72);
+            --glass-hover: rgba(255, 255, 255, 0.92);
+            --glass-border: rgba(0, 0, 0, 0.12);
+            --glass-highlight: inset 0 1px 1px rgba(255, 255, 255, 0.95);
+            --text-primary: #111113;
+            --text-secondary: rgba(17, 17, 19, 0.62);
+            --accent: #111113;
+            --accent-text: #ffffff;
+            --dock-bg: rgba(255, 255, 255, 0.88);
+            --drawer-bg: rgba(248, 249, 251, 0.96);
+            --online-dot: #16a34a;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            transition: background-color 0.4s ease, color 0.4s ease;
+            padding-bottom: 162px;
+        }
+
+        body.chat-active-mode {
+            padding-bottom: 0;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+        }
+
+        .svg-icon {
+            display: block;
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.85;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .svg-icon-fill {
+            display: block;
+            width: 18px;
+            height: 18px;
+            fill: currentColor;
+            stroke: none;
+            flex-shrink: 0;
+        }
+        .nav-item .svg-icon,
+        .nav-item .svg-icon-fill {
+            width: 19px;
+            height: 19px;
+        }
+        .icon-btn .svg-icon,
+        .icon-btn .svg-icon-fill,
+        .ctrl-btn .svg-icon,
+        .ctrl-btn .svg-icon-fill {
+            width: 16px;
+            height: 16px;
+        }
+        .play-main-btn .svg-icon-fill {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* Efek Cairan Kaca Latar Belakang */
+        .liquid-bg {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: floatOrb 14s infinite alternate ease-in-out;
+        }
+        .orb-1 {
+            width: 340px;
+            height: 340px;
+            background: var(--bg-orb-1);
+            top: -80px;
+            left: -60px;
+        }
+        .orb-2 {
+            width: 400px;
+            height: 400px;
+            background: var(--bg-orb-2);
+            bottom: 80px;
+            right: -100px;
+            animation-delay: -5s;
+        }
+        @keyframes floatOrb {
+            0% { transform: translate(0, 0) scale(1); }
+            100% { transform: translate(35px, 45px) scale(1.12); }
+        }
+
+        /* Komponen Liquid Glass */
+        .glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.22), var(--glass-highlight);
+        }
+
+        /* Header Atas */
+        header {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 18px 20px 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        body.chat-active-mode header {
+            display: none;
+        }
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.22rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+        .brand-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+            filter: grayscale(100%) contrast(115%);
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .theme-btn {
+            padding: 8px 13px;
+            border-radius: 999px;
+            color: var(--text-primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .theme-btn:hover { background: var(--glass-hover); }
+
+        .settings-trigger {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.25s ease, background 0.2s ease;
+        }
+        .settings-trigger:hover {
+            background: var(--glass-hover);
+            transform: rotate(35deg);
+        }
+
+        /* Kontainer Utama */
+        main {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 10px 20px;
+        }
+        body.chat-active-mode main {
+            max-width: 100%;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+        }
+
+        /* Halaman Terpisah */
+        .view-section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .view-section.active { display: block; }
+        #view-chat.active {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            height: 100dvh;
+            width: 100%;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .section-head-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+        .section-title {
+            font-size: 1.35rem;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+        .section-sub {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+        }
+
+        .source-pill-bar {
+            display: inline-flex;
+            padding: 3px;
+            border-radius: 999px;
+            background: rgba(128, 128, 128, 0.14);
+            border: 1px solid var(--glass-border);
+            gap: 3px;
+        }
+        .source-pill-btn {
+            padding: 5px 11px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .source-pill-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        /* Daftar Lagu */
+        .track-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .track-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .track-item:hover {
+            background: var(--glass-hover);
+            transform: translateY(-1px);
+        }
+        .track-item.playing {
+            border-color: var(--text-primary);
+            background: var(--glass-hover);
+        }
+        .track-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+        .track-cover {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(115%);
+            background: rgba(128,128,128,0.2);
+            flex-shrink: 0;
+        }
+        .track-info { min-width: 0; }
+        .track-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .track-artist-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+        .track-artist {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .track-provider-badge {
+            font-size: 0.65rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            padding: 2px 6px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            color: var(--text-secondary);
+            flex-shrink: 0;
+        }
+        .track-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-left: 10px;
+        }
+        .icon-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .icon-btn:hover { background: var(--glass-hover); }
+        .icon-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+
+        /* Player & Swipe Vinyl <-> Lyrics */
+        .player-card {
+            border-radius: 28px;
+            padding: 22px;
+            text-align: center;
+            overflow: hidden;
+        }
+
+        .swipe-tabs {
+            display: inline-flex;
+            padding: 4px;
+            border-radius: 999px;
+            background: rgba(128, 128, 128, 0.14);
+            margin-bottom: 18px;
+            gap: 4px;
+        }
+        .swipe-tab-btn {
+            padding: 6px 16px;
+            border-radius: 999px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s;
+        }
+        .swipe-tab-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        .swipe-viewport {
+            width: 100%;
+            overflow: hidden;
+            touch-action: pan-y;
+            cursor: grab;
+        }
+        .swipe-viewport:active { cursor: grabbing; }
+        .swipe-track {
+            display: flex;
+            width: 200%;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .swipe-slide {
+            width: 50%;
+            padding: 4px 6px;
+            flex-shrink: 0;
+        }
+
+        .vinyl-wrap {
+            width: 210px;
+            height: 210px;
+            margin: 6px auto 16px;
+            border-radius: 50%;
+            padding: 12px;
+            background: radial-gradient(circle, #222 0%, #090909 70%, #2a2a2a 100%);
+            border: 2px solid var(--glass-border);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: spinVinyl 12s linear infinite;
+            animation-play-state: paused;
+        }
+        .vinyl-wrap.spinning { animation-play-state: running; }
+        .vinyl-wrap.no-spin { animation: none !important; }
+        @keyframes spinVinyl {
+            100% { transform: rotate(360deg); }
+        }
+        .vinyl-cover {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(120%);
+        }
+        .swipe-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .lyrics-box {
+            height: 245px;
+            overflow-y: auto;
+            padding: 14px;
+            border-radius: 20px;
+            background: rgba(128, 128, 128, 0.08);
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            scroll-behavior: smooth;
+        }
+        .lyric-line {
+            font-size: 0.95rem;
+            line-height: 1.7;
+            color: var(--text-secondary);
+            padding: 4px 0;
+            transition: 0.25s;
+        }
+        .lyric-line.active-line {
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 1.05rem;
+            transform: scale(1.03);
+        }
+        .edit-lyric-btn {
+            margin-top: 10px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .edit-lyric-btn:hover { background: var(--glass-hover); }
+
+        .player-meta { margin: 16px 0 14px; }
+        .player-title { font-size: 1.2rem; font-weight: 700; }
+        .player-artist {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .progress-wrap { margin: 12px 0 18px; }
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--text-primary);
+            cursor: pointer;
+            height: 4px;
+        }
+        .time-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: 6px;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 16px;
+        }
+        .ctrl-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .ctrl-btn:hover { background: var(--glass-hover); }
+        .play-main-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            background: var(--accent);
+            color: var(--accent-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+            transition: transform 0.15s;
+        }
+        .play-main-btn:active { transform: scale(0.94); }
+
+        /* Pencarian */
+        .search-box {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+        .search-input {
+            flex: 1;
+            padding: 12px 16px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            outline: none;
+        }
+        .search-btn {
+            padding: 0 18px;
+            border-radius: 16px;
+            border: none;
+            background: var(--accent);
+            color: var(--accent-text);
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* =========================================
+           CHAT GLOBAL FULL LAYAR + ONLINE REAL-TIME
+           ========================================= */
+        .chat-shell {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            max-height: 100dvh;
+            width: 100%;
+            border-radius: 0;
+            border-left: none;
+            border-right: none;
+            border-top: none;
+            overflow: hidden;
+            padding-bottom: calc(148px + env(safe-area-inset-bottom, 0px));
+            position: relative;
+            z-index: 1;
+        }
+        .chat-top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--glass-border);
+            flex-shrink: 0;
+            background: var(--glass-bg);
+        }
+        .chat-top-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .online-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: rgba(128, 128, 128, 0.1);
+            color: var(--text-primary);
+            font-size: 0.76rem;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--online-dot);
+            box-shadow: 0 0 8px var(--online-dot);
+            animation: pulseOnline 2s infinite;
+        }
+        @keyframes pulseOnline {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.25); opacity: 0.75; }
+        }
+        .chat-clear-btn {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.73rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .chat-clear-btn:hover {
+            background: var(--glass-hover);
+            color: var(--text-primary);
+        }
+
+        .chat-messages {
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .chat-empty-state {
+            flex: 1;
+            min-height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 24px 16px;
+            gap: 8px;
+        }
+        .chat-msg-row {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+            max-width: 92%;
+        }
+        .chat-msg-row.own {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .chat-msg-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+            filter: grayscale(100%);
+            flex-shrink: 0;
+        }
+        .chat-bubble-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .chat-sender-meta {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            padding: 0 4px;
+        }
+        .chat-msg-row.own .chat-sender-meta {
+            justify-content: flex-end;
+        }
+        .chat-bubble {
+            padding: 10px 13px;
+            border-radius: 18px;
+            border: 1px solid var(--glass-border);
+            background: rgba(128, 128, 128, 0.12);
+            word-break: break-word;
+        }
+        .chat-msg-row.own .chat-bubble {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .chat-reply-quote {
+            padding: 6px 9px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            font-size: 0.74rem;
+            border-left: 2px solid currentColor;
+            background: rgba(128, 128, 128, 0.16);
+            opacity: 0.9;
+        }
+        .chat-text {
+            font-size: 0.9rem;
+            line-height: 1.45;
+            white-space: pre-wrap;
+        }
+        .chat-emoji-only {
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+            font-size: 2rem;
+            line-height: 1.2;
+        }
+        .chat-media-img {
+            max-width: 240px;
+            max-height: 220px;
+            border-radius: 12px;
+            display: block;
+            margin-top: 6px;
+            cursor: pointer;
+            object-fit: cover;
+        }
+        .chat-media-video {
+            max-width: 250px;
+            max-height: 220px;
+            border-radius: 12px;
+            display: block;
+            margin-top: 6px;
+            background: #000;
+        }
+        .chat-msg-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 4px;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+        }
+        .chat-msg-row.own .chat-msg-actions {
+            justify-content: flex-end;
+        }
+        .chat-action-link {
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.7rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        .chat-action-link:hover { color: var(--text-primary); }
+
+        .chat-composer-area {
+            flex-shrink: 0;
+            border-top: 1px solid var(--glass-border);
+            background: var(--dock-bg);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            padding: 10px 14px;
+            position: relative;
+            z-index: 130;
+        }
+        .reply-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 11px;
+            border-radius: 12px;
+            background: rgba(128, 128, 128, 0.14);
+            border: 1px solid var(--glass-border);
+            margin-bottom: 8px;
+            font-size: 0.76rem;
+        }
+        .reply-banner.active { display: flex; }
+
+        .media-preview-strip {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 7px 10px;
+            border-radius: 12px;
+            background: rgba(128, 128, 128, 0.14);
+            border: 1px solid var(--glass-border);
+            margin-bottom: 8px;
+            font-size: 0.76rem;
+        }
+        .media-preview-strip.active { display: flex; }
+
+        .ios-emoji-picker {
+            display: none;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--drawer-bg);
+            padding: 10px;
+            margin-bottom: 8px;
+        }
+        .ios-emoji-picker.open { display: block; }
+        .ios-emoji-tabs {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+            overflow-x: auto;
+        }
+        .ios-tab-btn {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.72rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .ios-tab-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .ios-emoji-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 4px;
+            max-height: 132px;
+            overflow-y: auto;
+        }
+        .ios-emoji-btn {
+            border: none;
+            background: transparent;
+            font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+            font-size: 1.32rem;
+            padding: 5px 2px;
+            border-radius: 8px;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+        .ios-emoji-btn:hover { background: var(--glass-hover); }
+
+        .chat-input-toolbar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .chat-tool-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: transparent;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .chat-tool-btn:hover,
+        .chat-tool-btn.active {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+        .chat-text-input {
+            flex: 1;
+            min-width: 0;
+            padding: 9px 13px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: rgba(128, 128, 128, 0.1);
+            color: var(--text-primary);
+            font-size: 0.88rem;
+            outline: none;
+        }
+        .chat-send-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: none;
+            background: var(--accent);
+            color: var(--accent-text);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        /* =========================================
+           MINI PLAYER & BOTTOM DOCK
+           ========================================= */
+        .bottom-dock-container {
+            position: fixed;
+            bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 24px);
+            max-width: 680px;
+            z-index: 100;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        body.chat-active-mode .bottom-dock-container {
+            z-index: 110;
+        }
+
+        .mini-player {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 14px;
+            border-radius: 20px;
+            background: var(--dock-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            cursor: pointer;
+        }
+        .mini-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .mini-cover {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            object-fit: cover;
+            filter: grayscale(100%);
+        }
+        .mini-text { min-width: 0; }
+        .mini-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .mini-artist {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+        }
+
+        .bottom-nav {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding: 5px;
+            border-radius: 22px;
+            background: var(--dock-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--glass-border);
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+        }
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 3px;
+            padding: 8px 2px;
+            border-radius: 16px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 0.68rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .nav-item.active {
+            background: var(--accent);
+            color: var(--accent-text);
+        }
+
+        /* =========================================
+           SIDE DRAWER PENGATURAN (TOMBOL KOTAK)
+           ========================================= */
+        .drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(6px);
+            display: none;
+            justify-content: flex-end;
+            z-index: 250;
+        }
+        .drawer-backdrop.open { display: flex; }
+
+        .settings-drawer {
+            width: 100%;
+            max-width: 390px;
+            height: 100%;
+            background: var(--drawer-bg);
+            backdrop-filter: blur(28px) saturate(160%);
+            -webkit-backdrop-filter: blur(28px) saturate(160%);
+            border-left: 1px solid var(--glass-border);
+            padding: 20px 18px 28px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            animation: slideInRight 0.25s ease;
+        }
+        @keyframes slideInRight {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        .drawer-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .drawer-title-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .drawer-title {
+            font-size: 1.08rem;
+            font-weight: 700;
+        }
+
+        .menu-box-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .menu-box-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px;
+            border-radius: 16px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            cursor: pointer;
+            text-align: left;
+            transition: 0.2s;
+        }
+        .menu-box-btn:hover {
+            background: var(--glass-hover);
+            transform: translateX(-2px);
+        }
+        .menu-box-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+        .menu-box-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(128, 128, 128, 0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .menu-box-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+        .menu-box-desc {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .subpanel-card {
+            border-radius: 18px;
+            padding: 14px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .field-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .field-input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(128, 128, 128, 0.12);
+            color: var(--text-primary);
+            font-size: 0.86rem;
+            outline: none;
+        }
+
+        .profile-avatar-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .profile-avatar-lg {
+            width: 58px;
+            height: 58px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--glass-border);
+            filter: grayscale(100%) contrast(115%);
+            flex-shrink: 0;
+        }
+
+        .apikey-box {
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: rgba(128, 128, 128, 0.14);
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.78rem;
+            word-break: break-all;
+            user-select: all;
+        }
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .action-pill {
+            padding: 8px 12px;
+            border-radius: 12px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .action-pill:hover { background: var(--glass-hover); }
+        .action-pill.primary {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+
+        .setting-toggle-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .switch-btn {
+            padding: 6px 12px;
+            border-radius: 999px;
+            border: 1px solid var(--glass-border);
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            font-size: 0.74rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .switch-btn.on {
+            background: var(--accent);
+            color: var(--accent-text);
+            border-color: var(--accent);
+        }
+
+        /* Modal Umum */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.68);
+            backdrop-filter: blur(8px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 300;
+            padding: 20px;
+        }
+        .modal-backdrop.open { display: flex; }
+        .modal-card {
+            width: 100%;
+            max-width: 440px;
+            border-radius: 24px;
+            padding: 20px;
+        }
+        .modal-card textarea {
+            width: 100%;
+            height: 170px;
+            margin: 12px 0;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid var(--glass-border);
+            background: rgba(128,128,128,0.12);
+            color: var(--text-primary);
+            resize: none;
+            outline: none;
+        }
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+        }
+
+        .empty-msg {
+            text-align: center;
+            padding: 32px 16px;
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="liquid-bg">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+    </div>
+
+    <header>
+        <div class="brand">
+            <img id="headerProfileAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=80" alt="Avatar" class="brand-avatar">
+            <span>Lvory music</span>
+        </div>
+        <div class="header-actions">
+            <button class="theme-btn glass" id="themeToggle" title="Ganti Tema Obsidian / Alabaster">
+                <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v18" fill="none"/><path d="M12 3a9 9 0 0 1 0 18Z" class="svg-icon-fill"/></svg>
+                <span id="themeLabel">Obsidian</span>
+            </button>
+            <button class="settings-trigger glass" id="openSettingsBtn" title="Pengaturan" aria-label="Buka Pengaturan">
+                <svg class="svg-icon" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="3"/>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+                </svg>
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- 1. DISCOVER (AUDIUS + JAMENDO) -->
+        <section id="view-discover" class="view-section active">
+            <div class="section-head-row">
+                <div>
+                    <h2 class="section-title">Discover</h2>
+                    <p class="section-sub" style="margin-bottom:0;">Streaming gratis penuh dari Audius Open API &amp; Jamendo API</p>
+                </div>
+                <div class="source-pill-bar" role="group" aria-label="Sumber Musik Discover">
+                    <button class="source-pill-btn active" data-source="all" onclick="setDiscoverSource('all')">Semua</button>
+                    <button class="source-pill-btn" data-source="audius" onclick="setDiscoverSource('audius')">Audius</button>
+                    <button class="source-pill-btn" data-source="jamendo" onclick="setDiscoverSource('jamendo')">Jamendo</button>
+                </div>
+            </div>
+            <div id="discoverList" class="track-list" style="margin-top:12px;">
+                <div class="empty-msg glass">Memuat lagu gratis dari Audius &amp; Jamendo...</div>
+            </div>
+        </section>
+
+        <!-- 2. PLAYER + SWIPE VINYL <-> LYRICS -->
+        <section id="view-player" class="view-section">
+            <div class="player-card glass">
+                <div class="swipe-tabs">
+                    <button class="swipe-tab-btn active" id="tabVinylBtn" onclick="setPlayerSlide(0)">Vinyl</button>
+                    <button class="swipe-tab-btn" id="tabLyricsBtn" onclick="setPlayerSlide(1)">Lyrics</button>
+                </div>
+
+                <div class="swipe-viewport" id="swipeViewport">
+                    <div class="swipe-track" id="swipeTrack">
+                        <div class="swipe-slide">
+                            <div class="vinyl-wrap" id="vinylDisc">
+                                <img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&q=80" alt="Cover" class="vinyl-cover" id="playerCover">
+                            </div>
+                            <div class="swipe-hint">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+                                <span>Geser ke kiri untuk melihat lirik</span>
+                            </div>
+                        </div>
+
+                        <div class="swipe-slide">
+                            <div class="lyrics-box" id="lyricsBox">
+                                <p class="lyric-line">Putar lagu untuk memuat lirik otomatis...</p>
+                            </div>
+                            <button class="edit-lyric-btn" onclick="openLyricModal()">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                                <span>Edit / Tambah Lirik Manual</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="player-meta">
+                    <div class="player-title" id="playerTitle">Belum ada lagu diputar</div>
+                    <div class="player-artist" id="playerArtist">Pilih lagu dari Discover, Search, atau Musik Anda</div>
+                </div>
+
+                <div class="progress-wrap">
+                    <input type="range" id="progressBar" value="0" min="0" max="100">
+                    <div class="time-row">
+                        <span id="currentTimeText">0:00</span>
+                        <span id="durationTimeText">0:00</span>
+                    </div>
+                </div>
+
+                <div class="controls-row">
+                    <button class="ctrl-btn" id="likeCurrentBtn" title="Sukai">
+                        <svg id="likeCurrentSvg" class="svg-icon" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+                    </button>
+                    <button class="ctrl-btn" id="prevBtn" title="Sebelumnya">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="19 20 9 12 19 4 19 20" class="svg-icon-fill"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+                    </button>
+                    <button class="play-main-btn" id="playPauseBtn" title="Putar / Jeda">
+                        <svg id="playMainSvg" class="svg-icon-fill" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    </button>
+                    <button class="ctrl-btn" id="nextBtn" title="Berikutnya">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" class="svg-icon-fill"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+                    </button>
+                    <button class="ctrl-btn" id="downloadCurrentBtn" title="Unduh Offline">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. SEARCH (AUDIUS + JAMENDO) -->
+        <section id="view-search" class="view-section">
+            <div class="section-head-row">
+                <div>
+                    <h2 class="section-title">Search</h2>
+                    <p class="section-sub" style="margin-bottom:0;">Cari lagu penuh gratis di Audius &amp; Jamendo</p>
+                </div>
+                <div class="source-pill-bar" role="group" aria-label="Sumber Pencarian">
+                    <button class="source-pill-btn active" data-search-source="all" onclick="setSearchSource('all')">Semua</button>
+                    <button class="source-pill-btn" data-search-source="audius" onclick="setSearchSource('audius')">Audius</button>
+                    <button class="source-pill-btn" data-search-source="jamendo" onclick="setSearchSource('jamendo')">Jamendo</button>
+                </div>
+            </div>
+            <div class="search-box" style="margin-top:12px;">
+                <input type="text" id="searchInput" class="search-input" placeholder="Ketik judul lagu, genre, atau musisi...">
+                <button class="search-btn" id="searchBtn">
+                    <svg class="svg-icon" style="width:16px;height:16px;" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                    <span>Cari</span>
+                </button>
+            </div>
+            <div id="searchList" class="track-list">
+                <div class="empty-msg glass">Ketik kata kunci di atas untuk mencari lagu dari Audius dan Jamendo.</div>
+            </div>
+        </section>
+
+        <!-- 4. CHAT GLOBAL FULL LAYAR -->
+        <section id="view-chat" class="view-section">
+            <div class="chat-shell glass">
+                <div class="chat-top-bar">
+                    <div class="chat-top-left">
+                        <button class="icon-btn" onclick="switchView('discover')" title="Kembali ke Discover">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+                        </button>
+                        <div>
+                            <div style="font-size:0.98rem;font-weight:700;">Chat Global</div>
+                            <div style="font-size:0.7rem;color:var(--text-secondary);">Komunitas Lvory music</div>
+                        </div>
+                    </div>
+
+                    <div style="display:flex;align-items:center;gap:8px;">
+                        <button class="online-pill" id="onlineCountBtn" onclick="openOnlineUsersModal()" title="Lihat User Online">
+                            <span class="online-dot"></span>
+                            <span id="onlineCountText">1 User Online</span>
+                        </button>
+                        <button class="chat-clear-btn" onclick="clearChatHistory()" title="Bersihkan Riwayat Chat">
+                            <svg class="svg-icon" style="width:13px;height:13px;" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                            <span>Reset</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="chat-messages" id="chatMessagesBox">
+                    <div class="chat-empty-state" id="chatEmptyState">
+                        <svg class="svg-icon" style="width:28px;height:28px;opacity:0.65;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <div style="font-size:0.92rem;font-weight:600;">Belum ada pesan di Chat Global</div>
+                        <div style="font-size:0.78rem;">Kirim pesan teks, foto, video, atau emoji iOS pertama Anda.</div>
+                    </div>
+                </div>
+
+                <div class="chat-composer-area">
+                    <div class="reply-banner" id="replyBanner">
+                        <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+                            <strong>Membalas <span id="replyTargetName"></span>:</strong>
+                            <span id="replyTargetPreview"></span>
+                        </div>
+                        <button class="chat-action-link" onclick="cancelReply()" title="Batalkan Balas">
+                            <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="media-preview-strip" id="mediaPreviewStrip">
+                        <span id="mediaPreviewLabel" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Lampiran siap dikirim</span>
+                        <button class="chat-action-link" onclick="clearPendingMedia()" title="Hapus Lampiran">
+                            <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="ios-emoji-picker" id="iosEmojiPicker">
+                        <div class="ios-emoji-tabs">
+                            <button class="ios-tab-btn active" onclick="renderIosEmojiCategory('faces', this)">iOS Faces</button>
+                            <button class="ios-tab-btn" onclick="renderIosEmojiCategory('music', this)">iOS Music</button>
+                            <button class="ios-tab-btn" onclick="renderIosEmojiCategory('gestures', this)">iOS Gestures</button>
+                            <button class="ios-tab-btn" onclick="renderIosEmojiCategory('hearts', this)">iOS Hearts</button>
+                        </div>
+                        <div class="ios-emoji-grid" id="iosEmojiGrid"></div>
+                    </div>
+
+                    <div class="chat-input-toolbar">
+                        <button class="chat-tool-btn" id="emojiPickerToggleBtn" onclick="toggleIosEmojiPicker()" title="Emoji iPhone">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+                        </button>
+                        <button class="chat-tool-btn" onclick="document.getElementById('chatPhotoInput').click()" title="Kirim Foto">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+                        </button>
+                        <button class="chat-tool-btn" onclick="document.getElementById('chatVideoInput').click()" title="Kirim Video">
+                            <svg class="svg-icon" viewBox="0 0 24 24"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3Z"/></svg>
+                        </button>
+                        <input type="file" id="chatPhotoInput" accept="image/*" style="display:none;" onchange="handleMediaFileSelected(this, 'image')">
+                        <input type="file" id="chatVideoInput" accept="video/*" style="display:none;" onchange="handleMediaFileSelected(this, 'video')">
+
+                        <input type="text" id="chatInput" class="chat-text-input" placeholder="Tulis pesan global...">
+                        <button class="chat-send-btn" id="chatSendBtn" onclick="sendChatMessage()" title="Kirim Pesan">
+                            <svg class="svg-icon" style="width:16px;height:16px;" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. MUSIK ANDA (OFFLINE + LIKED) -->
+        <section id="view-library" class="view-section">
+            <h2 class="section-title">Musik Anda</h2>
+            <p class="section-sub">Lagu terunduh (offline di IndexedDB) &amp; koleksi favorit</p>
+
+            <h3 style="font-size:0.95rem; margin: 14px 0 8px;">Lagu Terunduh (Offline)</h3>
+            <div id="offlineList" class="track-list">
+                <div class="empty-msg glass">Belum ada lagu yang diunduh. Tekan ikon unduh pada lagu untuk menyimpannya.</div>
+            </div>
+
+            <h3 style="font-size:0.95rem; margin: 22px 0 8px;">Lagu Disukai</h3>
+            <div id="likedList" class="track-list">
+                <div class="empty-msg glass">Belum ada lagu disukai.</div>
+            </div>
+        </section>
+    </main>
+
+    <!-- MINI PLAYER + BOTTOM DOCK -->
+    <div class="bottom-dock-container">
+        <div class="mini-player" id="miniPlayer" onclick="switchView('player')">
+            <div class="mini-info">
+                <img src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=200&q=80" alt="Mini Cover" class="mini-cover" id="miniCover">
+                <div class="mini-text">
+                    <div class="mini-title" id="miniTitle">Lvory music</div>
+                    <div class="mini-artist" id="miniArtist">Pilih lagu untuk mulai memutar</div>
+                </div>
+            </div>
+            <button class="icon-btn" id="miniPlayBtn" onclick="event.stopPropagation(); togglePlay();" title="Putar / Jeda">
+                <svg id="miniPlaySvg" class="svg-icon-fill" style="width:14px;height:14px;" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            </button>
+        </div>
+
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-target="discover" onclick="switchView('discover')">
+                <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+                <span>Discover</span>
+            </button>
+            <button class="nav-item" data-target="player" onclick="switchView('player')">
+                <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+                <span>Player</span>
+            </button>
+            <button class="nav-item" data-target="search" onclick="switchView('search')">
+                <svg class="svg-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
+                <span>Search</span>
+            </button>
+            <button class="nav-item" data-target="chat" onclick="switchView('chat')">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                <span>Chat Global</span>
+            </button>
+            <button class="nav-item" data-target="library" onclick="switchView('library')">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <span>Musik Anda</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- SIDE DRAWER PENGATURAN (MENU KOTAK BERURUTAN KE BAWAH) -->
+    <div class="drawer-backdrop" id="settingsDrawerBackdrop" onclick="handleBackdropClose(event)">
+        <aside class="settings-drawer" onclick="event.stopPropagation()">
+            <div class="drawer-header">
+                <div class="drawer-title-group">
+                    <button class="icon-btn" id="drawerBackBtn" style="display:none;" onclick="renderSettingsDrawer()" title="Kembali">
+                        <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m11 18-6-6 6-6"/></svg>
+                    </button>
+                    <span class="drawer-title" id="drawerTitle">Pengaturan</span>
+                </div>
+                <button class="icon-btn" onclick="closeSettingsDrawer()" title="Tutup">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div id="drawerBody" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </aside>
+    </div>
+
+    <!-- MODAL EDIT LIRIK MANUAL -->
+    <div class="modal-backdrop" id="lyricModal">
+        <div class="modal-card glass">
+            <h3 style="font-size:1.05rem;">Edit Lirik Lagu</h3>
+            <p style="font-size:0.8rem; color:var(--text-secondary);">Tempelkan lirik lagu di bawah ini agar tersimpan untuk lagu ini.</p>
+            <textarea id="manualLyricInput" placeholder="Tulis atau tempel lirik di sini..."></textarea>
+            <div class="modal-actions">
+                <button class="theme-btn glass" onclick="closeLyricModal()">Batal</button>
+                <button class="search-btn" style="padding:8px 16px;" onclick="saveManualLyric()">Simpan Lirik</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DAFTAR USER ONLINE -->
+    <div class="modal-backdrop" id="onlineUsersModal">
+        <div class="modal-card glass">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+                <h3 style="font-size:1.05rem;">User Online Aktif</h3>
+                <button class="icon-btn" onclick="closeOnlineUsersModal()">
+                    <svg class="svg-icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                </button>
+            </div>
+            <div id="onlineUsersList" style="display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;"></div>
+        </div>
+    </div>
+
+    <!-- MODAL PREVIEW FOTO CHAT -->
+    <div class="modal-backdrop" id="imagePreviewModal" onclick="closeImagePreviewModal()">
+        <div class="modal-card glass" style="text-align:center;" onclick="event.stopPropagation()">
+            <img id="previewModalImg" src="" alt="Preview" style="max-width:100%;max-height:65vh;border-radius:14px;object-fit:contain;">
+            <div class="modal-actions" style="margin-top:12px;">
+                <button class="search-btn" style="padding:8px 16px;" onclick="closeImagePreviewModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="audioEngine" crossorigin="anonymous"></audio>
+
+    <script>
+        /* =========================================
+           STATE & KONFIGURASI API (AUDIUS + JAMENDO)
+           ========================================= */
+        const DEFAULT_COVER = "https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?w=400&q=80";
+        const DEFAULT_AVATAR = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&q=80";
+        const DEVELOPER_NAME = "Arzyynotdev";
+        const DEVELOPER_WA = "0895622383833";
+        const DEVELOPER_CHANNEL = "https://whatsapp.com/channel/0029Vb8xxIA3QxS7FrtTA83a";
+        const JAMENDO_CLIENT_ID = "56d30c95";
+
+        let audiusHost = "https://discoveryprovider.audius.co";
+        let discoverSourceFilter = "all";
+        let searchSourceFilter = "all";
+        let discoverCache = { audius: [], jamendo: [] };
+
+        let currentPlaylist = [];
+        let currentIndex = -1;
+        let currentTrack = null;
+
+        let likedTracks = JSON.parse(localStorage.getItem("lvory_liked") || "[]");
+        let customLyrics = JSON.parse(localStorage.getItem("lvory_lyrics") || "{}");
+        let syncedLines = [];
+        let currentSlide = 0;
+
+        let appPrefs = JSON.parse(localStorage.getItem("lvory_prefs") || '{"vinylSpin":true}');
+        let userProfile = JSON.parse(localStorage.getItem("lvory_profile") || JSON.stringify({
+            name: "Pengguna Lvory",
+            handle: "@lvory_user",
+            avatar: DEFAULT_AVATAR
+        }));
+
+        function generateWebApiKey() {
+            const chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+            let rand = "";
+            for (let i = 0; i < 28; i++) {
+                rand += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return "lvory_web_" + rand;
+        }
+
+        let webApiKey = localStorage.getItem("lvory_web_apikey");
+        if (!webApiKey) {
+            webApiKey = generateWebApiKey();
+            localStorage.setItem("lvory_web_apikey", webApiKey);
+        }
+        let apiKeyRevealed = false;
+
+        const audio = document.getElementById("audioEngine");
+
+        /* =========================================
+           INDEXEDDB LAGU OFFLINE
+           ========================================= */
+        let db;
+        const dbReq = indexedDB.open("LvoryOfflineDB", 1);
+        dbReq.onupgradeneeded = (e) => {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains("songs")) {
+                db.createObjectStore("songs", { keyPath: "id" });
+            }
+        };
+        dbReq.onsuccess = (e) => {
+            db = e.target.result;
+            renderOfflineList();
+        };
+
+        /* =========================================
+           TEMA OBSIDIAN / ALABASTER
+           ========================================= */
+        function applyThemeUI() {
+            const isLight = document.body.classList.contains("light-mode");
+            document.getElementById("themeLabel").textContent = isLight ? "Alabaster" : "Obsidian";
+        }
+        document.getElementById("themeToggle").onclick = () => {
+            document.body.classList.toggle("light-mode");
+            localStorage.setItem("lvory_theme", document.body.classList.contains("light-mode") ? "light" : "dark");
+            applyThemeUI();
+        };
+        if (localStorage.getItem("lvory_theme") === "light") {
+            document.body.classList.add("light-mode");
+        }
+        applyThemeUI();
+
+        /* =========================================
+           PROFIL & AVATAR SINKRONISASI
+           ========================================= */
+        function applyProfileToUI() {
+            document.getElementById("headerProfileAvatar").src = userProfile.avatar || DEFAULT_AVATAR;
+        }
+        applyProfileToUI();
+
+        /* =========================================
+           NAVIGASI TAB & FULL SCREEN CHAT
+           ========================================= */
+        function switchView(viewName) {
+            document.querySelectorAll(".view-section").forEach(el => el.classList.remove("active"));
+            document.getElementById("view-" + viewName).classList.add("active");
+
+            document.querySelectorAll(".nav-item").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.target === viewName);
+            });
+
+            document.body.classList.toggle("chat-active-mode", viewName === "chat");
+
+            if (viewName === "library") {
+                renderLikedList();
+                renderOfflineList();
+            } else if (viewName === "chat") {
+                scrollChatToBottom();
+            }
+        }
+
+        /* =========================================
+           SWIPE VINYL <-> LYRICS
+           ========================================= */
+        function setPlayerSlide(index) {
+            currentSlide = index;
+            document.getElementById("swipeTrack").style.transform = `translateX(-${index * 50}%)`;
+            document.getElementById("tabVinylBtn").classList.toggle("active", index === 0);
+            document.getElementById("tabLyricsBtn").classList.toggle("active", index === 1);
+        }
+
+        let startX = 0;
+        const viewport = document.getElementById("swipeViewport");
+        viewport.addEventListener("touchstart", (e) => { startX = e.touches[0].clientX; }, { passive: true });
+        viewport.addEventListener("touchend", (e) => {
+            const diff = e.changedTouches[0].clientX - startX;
+            if (diff < -45 && currentSlide === 0) setPlayerSlide(1);
+            if (diff > 45 && currentSlide === 1) setPlayerSlide(0);
+        });
+        viewport.addEventListener("mousedown", (e) => { startX = e.clientX; });
+        viewport.addEventListener("mouseup", (e) => {
+            const diff = e.clientX - startX;
+            if (diff < -45 && currentSlide === 0) setPlayerSlide(1);
+            if (diff > 45 && currentSlide === 1) setPlayerSlide(0);
+        });
+
+        /* =========================================
+           INTEGRASI AUDIUS OPEN API + JAMENDO API
+           ========================================= */
+        async function resolveAudiusHost() {
+            try {
+                const res = await fetch("https://api.audius.co");
+                const json = await res.json();
+                if (json.data && json.data.length > 0) {
+                    audiusHost = json.data[0];
+                }
+            } catch (e) {}
+        }
+
+        function formatAudiusTrack(item) {
+            return {
+                id: "audius_" + item.id,
+                provider: "Audius",
+                title: item.title || "Untitled Track",
+                artist: item.user ? item.user.name : "Unknown Artist",
+                cover: (item.artwork && (item.artwork["480x480"] || item.artwork["150x150"])) || DEFAULT_COVER,
+                streamUrl: `${audiusHost}/v1/tracks/${item.id}/stream?app_name=LvoryMusic`
+            };
+        }
+
+        function formatJamendoTrack(item) {
+            return {
+                id: "jamendo_" + item.id,
+                provider: "Jamendo",
+                title: item.name || "Untitled Track",
+                artist: item.artist_name || "Jamendo Artist",
+                cover: item.image || item.album_image || DEFAULT_COVER,
+                streamUrl: item.audio || `https://api.jamendo.com/v3.0/tracks/file/?client_id=${JAMENDO_CLIENT_ID}&id=${item.id}&audioformat=mp32`
+            };
+        }
+
+        async function fetchAudiusTrending(limit = 14) {
+            const res = await fetch(`${audiusHost}/v1/tracks/trending?limit=${limit}&app_name=LvoryMusic`);
+            const json = await res.json();
+            return (json.data || []).map(formatAudiusTrack);
+        }
+
+        async function fetchJamendoTrending(limit = 14) {
+            const url = `https://api.jamendo.com/v3.0/tracks/?client_id=${JAMENDO_CLIENT_ID}&format=json&limit=${limit}&order=popularity_total&audioformat=mp32`;
+            const res = await fetch(url);
+            const json = await res.json();
+            return (json.results || []).map(formatJamendoTrack);
+        }
+
+        async function fetchAudiusSearch(query, limit = 14) {
+            const res = await fetch(`${audiusHost}/v1/tracks/search?query=${encodeURIComponent(query)}&limit=${limit}&app_name=LvoryMusic`);
+            const json = await res.json();
+            return (json.data || []).map(formatAudiusTrack);
+        }
+
+        async function fetchJamendoSearch(query, limit = 14) {
+            const url = `https://api.jamendo.com/v3.0/tracks/?client_id=${JAMENDO_CLIENT_ID}&format=json&limit=${limit}&search=${encodeURIComponent(query)}&audioformat=mp32`;
+            const res = await fetch(url);
+            const json = await res.json();
+            return (json.results || []).map(formatJamendoTrack);
+        }
+
+        function interleaveTracks(aList, bList) {
+            const merged = [];
+            const maxLen = Math.max(aList.length, bList.length);
+            for (let i = 0; i < maxLen; i++) {
+                if (i < aList.length) merged.push(aList[i]);
+                if (i < bList.length) merged.push(bList[i]);
+            }
+            return merged;
+        }
+
+        function setDiscoverSource(source) {
+            discoverSourceFilter = source;
+            document.querySelectorAll("[data-source]").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.source === source);
+            });
+            renderFilteredDiscover();
+        }
+
+        function renderFilteredDiscover() {
+            const container = document.getElementById("discoverList");
+            let list = [];
+            if (discoverSourceFilter === "audius") list = discoverCache.audius;
+            else if (discoverSourceFilter === "jamendo") list = discoverCache.jamendo;
+            else list = interleaveTracks(discoverCache.audius, discoverCache.jamendo);
+
+            if (!list.length) {
+                container.innerHTML = `<div class="empty-msg glass">Belum ada lagu untuk sumber ini. Anda tetap dapat memutar lagu offline di tab <b>Musik Anda</b>.</div>`;
+                return;
+            }
+            renderTrackList(list, container);
+        }
+
+        async function initDiscoverCatalog() {
+            await resolveAudiusHost();
+            const [audiusRes, jamendoRes] = await Promise.allSettled([
+                fetchAudiusTrending(15),
+                fetchJamendoTrending(15)
+            ]);
+            discoverCache.audius = audiusRes.status === "fulfilled" ? audiusRes.value : [];
+            discoverCache.jamendo = jamendoRes.status === "fulfilled" ? jamendoRes.value : [];
+            renderFilteredDiscover();
+        }
+
+        function setSearchSource(source) {
+            searchSourceFilter = source;
+            document.querySelectorAll("[data-search-source]").forEach(btn => {
+                btn.classList.toggle("active", btn.dataset.searchSource === source);
+            });
+            if (document.getElementById("searchInput").value.trim()) {
+                searchTracks();
+            }
+        }
+
+        async function searchTracks() {
+            const q = document.getElementById("searchInput").value.trim();
+            if (!q) return;
+            const container = document.getElementById("searchList");
+            container.innerHTML = `<div class="empty-msg glass">Mencari "${q}" di ${searchSourceFilter === "all" ? "Audius & Jamendo" : searchSourceFilter}...</div>`;
+
+            try {
+                let tracks = [];
+                if (searchSourceFilter === "audius") {
+                    tracks = await fetchAudiusSearch(q, 18);
+                } else if (searchSourceFilter === "jamendo") {
+                    tracks = await fetchJamendoSearch(q, 18);
+                } else {
+                    const [aRes, jRes] = await Promise.allSettled([
+                        fetchAudiusSearch(q, 12),
+                        fetchJamendoSearch(q, 12)
+                    ]);
+                    const aList = aRes.status === "fulfilled" ? aRes.value : [];
+                    const jList = jRes.status === "fulfilled" ? jRes.value : [];
+                    tracks = interleaveTracks(aList, jList);
+                }
+
+                if (!tracks.length) {
+                    container.innerHTML = `<div class="empty-msg glass">Tidak ditemukan lagu untuk "${q}".</div>`;
+                } else {
+                    renderTrackList(tracks, container);
+                }
+            } catch (err) {
+                container.innerHTML = `<div class="empty-msg glass">Terjadi kesalahan jaringan saat mencari lagu.</div>`;
+            }
+        }
+
+        document.getElementById("searchBtn").onclick = searchTracks;
+        document.getElementById("searchInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") searchTracks();
+        });
+
+        /* =========================================
+           RENDER DAFTAR LAGU & PEMUTAR AUDIO
+           ========================================= */
+        function renderTrackList(tracks, container, isOfflineMode = false) {
+            container.innerHTML = "";
+            tracks.forEach((track, idx) => {
+                const isLiked = likedTracks.some(t => t.id === track.id);
+                const isPlaying = currentTrack && currentTrack.id === track.id;
+
+                const row = document.createElement("div");
+                row.className = "track-item glass" + (isPlaying ? " playing" : "");
+                row.innerHTML = `
+                    <div class="track-left">
+                        <img src="${track.cover || DEFAULT_COVER}" class="track-cover" onerror="this.src='${DEFAULT_COVER}'">
+                        <div class="track-info">
+                            <div class="track-title">${escapeHtml(track.title)}</div>
+                            <div class="track-artist-row">
+                                <span class="track-artist">${escapeHtml(track.artist)}</span>
+                                ${track.provider ? `<span class="track-provider-badge">${escapeHtml(track.provider)}</span>` : ""}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="track-actions">
+                        <button class="icon-btn ${isLiked ? 'active' : ''}" title="Sukai">
+                            <svg class="svg-icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78Z"/></svg>
+                        </button>
+                        <button class="icon-btn" title="${isOfflineMode ? 'Hapus Offline' : 'Unduh Offline'}">
+                            ${isOfflineMode
+                                ? `<svg class="svg-icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`
+                                : `<svg class="svg-icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>`
+                            }
+                        </button>
+                    </div>
+                `;
+
+                row.querySelector(".track-left").onclick = () => {
+                    currentPlaylist = tracks;
+                    playTrackAt(idx);
+                };
+
+                const btns = row.querySelectorAll(".icon-btn");
+                btns[0].onclick = (e) => {
+                    e.stopPropagation();
+                    toggleLike(track);
+                    btns[0].classList.toggle("active");
+                };
+                btns[1].onclick = (e) => {
+                    e.stopPropagation();
+                    if (isOfflineMode) {
+                        deleteOfflineSong(track.id);
+                    } else {
+                        downloadSongOffline(track, btns[1]);
+                    }
+                };
+
+                container.appendChild(row);
+            });
+        }
+
+        async function playTrackAt(index) {
+            if (index < 0 || index >= currentPlaylist.length) return;
+            currentIndex = index;
+            const track = currentPlaylist[index];
+            currentTrack = track;
+
+            document.getElementById("playerTitle").textContent = track.title;
+            document.getElementById("playerArtist").textContent = `${track.artist}${track.provider ? " · " + track.provider : ""}`;
+            document.getElementById("playerCover").src = track.cover || DEFAULT_COVER;
+
+            document.getElementById("miniTitle").textContent = track.title;
+            document.getElementById("miniArtist").textContent = track.artist;
+            document.getElementById("miniCover").src = track.cover || DEFAULT_COVER;
+
+            updateLikeButtonUI();
+
+            const offlineBlobUrl = await getOfflineAudioUrl(track.id);
+            audio.src = offlineBlobUrl || track.streamUrl;
+            audio.play().catch(() => {});
+
+            loadLyricsForTrack(track);
+        }
+
+        function togglePlay() {
+            if (!audio.src) return;
+            if (audio.paused) audio.play();
+            else audio.pause();
+        }
+
+        function setPlayIcons(isPlaying) {
+            const playSvg = `<polygon points="6 4 20 12 6 20 6 4"/>`;
+            const pauseSvg = `<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>`;
+            document.getElementById("playMainSvg").innerHTML = isPlaying ? pauseSvg : playSvg;
+            document.getElementById("miniPlaySvg").innerHTML = isPlaying ? pauseSvg : playSvg;
+        }
+
+        function applyVinylSpinPreference() {
+            const disc = document.getElementById("vinylDisc");
+            disc.classList.toggle("no-spin", !appPrefs.vinylSpin);
+            if (!appPrefs.vinylSpin) disc.classList.remove("spinning");
+            else if (!audio.paused) disc.classList.add("spinning");
+        }
+
+        document.getElementById("playPauseBtn").onclick = togglePlay;
+        document.getElementById("prevBtn").onclick = () => {
+            if (currentPlaylist.length) playTrackAt((currentIndex - 1 + currentPlaylist.length) % currentPlaylist.length);
+        };
+        document.getElementById("nextBtn").onclick = () => {
+            if (currentPlaylist.length) playTrackAt((currentIndex + 1) % currentPlaylist.length);
+        };
+
+        audio.onplay = () => {
+            setPlayIcons(true);
+            if (appPrefs.vinylSpin) {
+                document.getElementById("vinylDisc").classList.remove("no-spin");
+                document.getElementById("vinylDisc").classList.add("spinning");
+            }
+        };
+        audio.onpause = () => {
+            setPlayIcons(false);
+            document.getElementById("vinylDisc").classList.remove("spinning");
+        };
+        audio.onended = () => document.getElementById("nextBtn").click();
+
+        audio.ontimeupdate = () => {
+            if (audio.duration) {
+                const pct = (audio.currentTime / audio.duration) * 100;
+                document.getElementById("progressBar").value = pct;
+                document.getElementById("currentTimeText").textContent = formatTime(audio.currentTime);
+                document.getElementById("durationTimeText").textContent = formatTime(audio.duration);
+                syncLyricsHighlight(audio.currentTime);
+            }
+        };
+
+        document.getElementById("progressBar").oninput = (e) => {
+            if (audio.duration) {
+                audio.currentTime = (e.target.value / 100) * audio.duration;
+            }
+        };
+
+        function formatTime(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60).toString().padStart(2, "0");
+            return `${m}:${s}`;
+        }
+
+        /* =========================================
+           LIRIK OTOMATIS & MANUAL
+           ========================================= */
+        async function loadLyricsForTrack(track) {
+            const box = document.getElementById("lyricsBox");
+            syncedLines = [];
+
+            if (customLyrics[track.id]) {
+                renderPlainLyrics(customLyrics[track.id]);
+                return;
+            }
+
+            box.innerHTML = `<p class="lyric-line">Mencari lirik untuk "${escapeHtml(track.title)}"...</p>`;
+            try {
+                const url = `https://lrclib.net/api/get?artist_name=${encodeURIComponent(track.artist)}&track_name=${encodeURIComponent(track.title)}`;
+                const res = await fetch(url);
+                if (!res.ok) throw new Error("Not found");
+                const data = await res.json();
+
+                if (data.syncedLyrics) {
+                    parseSyncedLyrics(data.syncedLyrics);
+                } else if (data.plainLyrics) {
+                    renderPlainLyrics(data.plainLyrics);
+                } else {
+                    throw new Error("Empty");
+                }
+            } catch (e) {
+                box.innerHTML = `<p class="lyric-line">Lirik belum tersedia secara otomatis untuk lagu ini.<br><br>Tekan tombol <b>Edit / Tambah Lirik Manual</b> di bawah jika ingin mengisinya sendiri.</p>`;
+            }
+        }
+
+        function parseSyncedLyrics(lrcText) {
+            const box = document.getElementById("lyricsBox");
+            box.innerHTML = "";
+            syncedLines = [];
+
+            lrcText.split("\n").forEach((line, idx) => {
+                const match = line.match(/\[(\d+):(\d+\.\d+)\](.*)/);
+                if (match) {
+                    const time = parseInt(match[1]) * 60 + parseFloat(match[2]);
+                    const text = match[3].trim() || "...";
+                    const p = document.createElement("p");
+                    p.className = "lyric-line";
+                    p.id = "lrc-" + idx;
+                    p.textContent = text;
+                    box.appendChild(p);
+                    syncedLines.push({ time, el: p });
+                }
+            });
+        }
+
+        function renderPlainLyrics(text) {
+            const box = document.getElementById("lyricsBox");
+            box.innerHTML = text.split("\n").map(l => `<p class="lyric-line">${escapeHtml(l) || "&nbsp;"}</p>`).join("");
+        }
+
+        function syncLyricsHighlight(currentTime) {
+            if (!syncedLines.length) return;
+            let activeItem = null;
+            for (let i = 0; i < syncedLines.length; i++) {
+                if (currentTime >= syncedLines[i].time) activeItem = syncedLines[i];
+                else break;
+            }
+            syncedLines.forEach(item => item.el.classList.remove("active-line"));
+            if (activeItem) {
+                activeItem.el.classList.add("active-line");
+                activeItem.el.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }
+
+        function openLyricModal() {
+            if (!currentTrack) return alert("Putar lagu terlebih dahulu.");
+            document.getElementById("manualLyricInput").value = customLyrics[currentTrack.id] || "";
+            document.getElementById("lyricModal").classList.add("open");
+        }
+        function closeLyricModal() {
+            document.getElementById("lyricModal").classList.remove("open");
+        }
+        function saveManualLyric() {
+            if (!currentTrack) return;
+            const val = document.getElementById("manualLyricInput").value.trim();
+            customLyrics[currentTrack.id] = val;
+            localStorage.setItem("lvory_lyrics", JSON.stringify(customLyrics));
+            renderPlainLyrics(val || "Lirik kosong.");
+            closeLyricModal();
+        }
+
+        /* =========================================
+           LIKE & OFFLINE STORAGE (INDEXEDDB)
+           ========================================= */
+        function toggleLike(track) {
+            const idx = likedTracks.findIndex(t => t.id === track.id);
+            if (idx > -1) likedTracks.splice(idx, 1);
+            else likedTracks.push(track);
+            localStorage.setItem("lvory_liked", JSON.stringify(likedTracks));
+            updateLikeButtonUI();
+        }
+
+        function updateLikeButtonUI() {
+            if (!currentTrack) return;
+            const isLiked = likedTracks.some(t => t.id === currentTrack.id);
+            const btn = document.getElementById("likeCurrentBtn");
+            btn.classList.toggle("active", isLiked);
+        }
+
+        document.getElementById("likeCurrentBtn").onclick = () => {
+            if (currentTrack) toggleLike(currentTrack);
+        };
+
+        document.getElementById("downloadCurrentBtn").onclick = () => {
+            if (currentTrack) downloadSongOffline(currentTrack, document.getElementById("downloadCurrentBtn"));
+        };
+
+        async function downloadSongOffline(track, btnEl) {
+            if (!db) return;
+            const origHtml = btnEl.innerHTML;
+            btnEl.innerHTML = `<svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke-dasharray="28 14"/></svg>`;
+            try {
+                const res = await fetch(track.streamUrl);
+                const blob = await res.blob();
+                const tx = db.transaction("songs", "readwrite");
+                tx.objectStore("songs").put({
+                    id: track.id,
+                    provider: track.provider || "Audio",
+                    title: track.title,
+                    artist: track.artist,
+                    cover: track.cover,
+                    blob: blob
+                });
+                tx.oncomplete = () => {
+                    btnEl.innerHTML = `<svg class="svg-icon" style="width:15px;height:15px;" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>`;
+                    btnEl.classList.add("active");
+                    renderOfflineList();
+                };
+            } catch (err) {
+                btnEl.innerHTML = origHtml;
+                alert("Gagal mengunduh lagu ini untuk mode offline.");
+            }
+        }
+
+        function getOfflineAudioUrl(id) {
+            return new Promise((resolve) => {
+                if (!db) return resolve(null);
+                const tx = db.transaction("songs", "readonly");
+                const req = tx.objectStore("songs").get(id);
+                req.onsuccess = () => {
+                    if (req.result && req.result.blob) {
+                        resolve(URL.createObjectURL(req.result.blob));
+                    } else {
+                        resolve(null);
+                    }
+                };
+                req.onerror = () => resolve(null);
+            });
+        }
+
+        function deleteOfflineSong(id) {
+            if (!db) return;
+            const tx = db.transaction("songs", "readwrite");
+            tx.objectStore("songs").delete(id);
+            tx.oncomplete = () => renderOfflineList();
+        }
+
+        function renderOfflineList() {
+            if (!db) return;
+            const container = document.getElementById("offlineList");
+            const tx = db.transaction("songs", "readonly");
+            const req = tx.objectStore("songs").getAll();
+            req.onsuccess = () => {
+                const items = req.result || [];
+                if (items.length === 0) {
+                    container.innerHTML = `<div class="empty-msg glass">Belum ada lagu yang diunduh. Tekan ikon unduh pada lagu untuk menyimpannya.</div>`;
+                } else {
+                    renderTrackList(items, container, true);
+                }
+            };
+        }
+
+        function renderLikedList() {
+            const container = document.getElementById("likedList");
+            if (likedTracks.length === 0) {
+                container.innerHTML = `<div class="empty-msg glass">Belum ada lagu disukai.</div>`;
+            } else {
+                renderTrackList(likedTracks, container, false);
+            }
+        }
+
+        /* =========================================
+           CHAT GLOBAL REAL-TIME + IOS EMOJI + MEDIA
+           ========================================= */
+        const sessionId = "sess_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
+        let activeSessionsMap = {};
+        let chatMessages = [];
+        let replyTargetMsg = null;
+        let pendingMedia = null;
+
+        const IOS_EMOJIS = {
+            faces: ["😀","😂","🥹","😍","🤩","😎","🥳","😇","🤔","🤫","😴","😭","🤯","🥺","😏","🫠","🤗","🫡","🤭","😜","🤪","😌","😬","🙄"],
+            music: ["🎵","🎶","🎧","🎤","🎸","🎹","🥁","🎷","🎺","🎻","🎼","📻","🔊","🎚️","🪩","🔥"],
+            gestures: ["👍","👎","👏","🙌","🫶","✌️","🤞","🤟","🤘","👌","🤌","🙏","💪","👀","✨","⚡"],
+            hearts: ["❤️","🖤","🤍","🩶","💔","❤️‍🔥","💕","💖","💗","💘","💝","💟","🤎","🧡","💛","💚"]
+        };
+
+        const chatChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("lvory_global_chat_v1") : null;
+
+        function announcePresence() {
+            const payload = {
+                type: "presence_ping",
+                sessionId: sessionId,
+                profile: {
+                    name: userProfile.name || "Pengguna Lvory",
+                    handle: userProfile.handle || "@lvory_user",
+                    avatar: userProfile.avatar || DEFAULT_AVATAR
+                },
+                ts: Date.now()
+            };
+            activeSessionsMap[sessionId] = payload;
+            localStorage.setItem("lvory_presence_" + sessionId, JSON.stringify(payload));
+            if (chatChannel) chatChannel.postMessage(payload);
+            refreshOnlineCountUI();
+        }
+
+        function scanPresenceFromStorage() {
+            const now = Date.now();
+            const ttl = 7000;
+            const nextMap = {};
+
+            for (let i = 0; i < localStorage.length; i++) {
+                const k = localStorage.key(i);
+                if (k && k.startsWith("lvory_presence_")) {
+                    try {
+                        const item = JSON.parse(localStorage.getItem(k));
+                        if (item && item.sessionId && (now - item.ts) <= ttl) {
+                            nextMap[item.sessionId] = item;
+                        } else {
+                            localStorage.removeItem(k);
+                        }
+                    } catch (e) {}
+                }
+            }
+            activeSessionsMap = nextMap;
+            refreshOnlineCountUI();
+        }
+
+        function refreshOnlineCountUI() {
+            const count = Math.max(1, Object.keys(activeSessionsMap).length);
+            document.getElementById("onlineCountText").textContent = `${count} User Online`;
+        }
+
+        function openOnlineUsersModal() {
+            scanPresenceFromStorage();
+            const listEl = document.getElementById("onlineUsersList");
+            const users = Object.values(activeSessionsMap);
+            if (!users.length) {
+                users.push({
+                    sessionId: sessionId,
+                    profile: userProfile
+                });
+            }
+            listEl.innerHTML = users.map(u => {
+                const p = u.profile || userProfile;
+                return `
+                    <div style="display:flex;align-items:center;justify-content:space-between;padding:9px 12px;border-radius:14px;border:1px solid var(--glass-border);background:rgba(128,128,128,0.08);">
+                        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                            <img src="${p.avatar || DEFAULT_AVATAR}" style="width:34px;height:34px;border-radius:50%;object-fit:cover;filter:grayscale(100%);" onerror="this.src='${DEFAULT_AVATAR}'">
+                            <div style="min-width:0;">
+                                <div style="font-size:0.86rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.name)}</div>
+                                <div style="font-size:0.72rem;color:var(--text-secondary);">${escapeHtml(p.handle)}</div>
+                            </div>
+                        </div>
+                        <span class="online-dot"></span>
+                    </div>
+                `;
+            }).join("");
+            document.getElementById("onlineUsersModal").classList.add("open");
+        }
+        function closeOnlineUsersModal() {
+            document.getElementById("onlineUsersModal").classList.remove("open");
+        }
+
+        if (chatChannel) {
+            chatChannel.onmessage = (ev) => {
+                const msg = ev.data;
+                if (!msg || !msg.type) return;
+                if (msg.type === "presence_ping" || msg.type === "presence_hello") {
+                    activeSessionsMap[msg.sessionId] = msg;
+                    refreshOnlineCountUI();
+                } else if (msg.type === "presence_bye") {
+                    delete activeSessionsMap[msg.sessionId];
+                    refreshOnlineCountUI();
+                } else if (msg.type === "chat_new") {
+                    if (!chatMessages.some(m => m.id === msg.message.id)) {
+                        chatMessages.push(msg.message);
+                        renderChatMessages();
+                    }
+                } else if (msg.type === "chat_delete") {
+                    chatMessages = chatMessages.filter(m => m.id !== msg.messageId);
+                    renderChatMessages();
+                } else if (msg.type === "chat_clear") {
+                    chatMessages = [];
+                    renderChatMessages();
+                }
+            };
+        }
+
+        window.addEventListener("storage", (e) => {
+            if (e.key && e.key.startsWith("lvory_presence_")) {
+                scanPresenceFromStorage();
+            }
+        });
+
+        window.addEventListener("beforeunload", () => {
+            localStorage.removeItem("lvory_presence_" + sessionId);
+            if (chatChannel) {
+                chatChannel.postMessage({ type: "presence_bye", sessionId: sessionId });
+            }
+        });
+
+        setInterval(() => {
+            announcePresence();
+            scanPresenceFromStorage();
+        }, 2500);
+        announcePresence();
+        scanPresenceFromStorage();
+
+        function toggleIosEmojiPicker() {
+            const picker = document.getElementById("iosEmojiPicker");
+            const btn = document.getElementById("emojiPickerToggleBtn");
+            const isOpen = picker.classList.toggle("open");
+            btn.classList.toggle("active", isOpen);
+            if (isOpen && !document.getElementById("iosEmojiGrid").children.length) {
+                renderIosEmojiCategory("faces", document.querySelector(".ios-tab-btn"));
+            }
+        }
+
+        function renderIosEmojiCategory(cat, btnEl) {
+            document.querySelectorAll(".ios-tab-btn").forEach(b => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            const grid = document.getElementById("iosEmojiGrid");
+            const list = IOS_EMOJIS[cat] || IOS_EMOJIS.faces;
+            grid.innerHTML = list.map(em => `<button type="button" class="ios-emoji-btn" onclick="insertIosEmoji('${em}')">${em}</button>`).join("");
+        }
+
+        function insertIosEmoji(emojiChar) {
+            const input = document.getElementById("chatInput");
+            const start = input.selectionStart ?? input.value.length;
+            const end = input.selectionEnd ?? input.value.length;
+            input.value = input.value.slice(0, start) + emojiChar + input.value.slice(end);
+            input.focus();
+            const newPos = start + emojiChar.length;
+            input.setSelectionRange(newPos, newPos);
+        }
+
+        function formatFileSizeMB(bytes) {
+            return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        }
+
+        function handleMediaFileSelected(inputEl, kind) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+
+            const sizeLabel = formatFileSizeMB(file.size);
+
+            if (kind === "video") {
+                const objectUrl = URL.createObjectURL(file);
+                pendingMedia = {
+                    kind: kind,
+                    name: file.name,
+                    dataUrl: objectUrl,
+                    isObjectUrl: true,
+                    sizeText: sizeLabel
+                };
+                document.getElementById("mediaPreviewLabel").textContent = `Video (${sizeLabel}): ${file.name}`;
+                document.getElementById("mediaPreviewStrip").classList.add("active");
+                inputEl.value = "";
+                return;
+            }
+
+            const maxPhotoBytes = 12 * 1024 * 1024;
+            if (file.size > maxPhotoBytes) {
+                alert("Ukuran foto maksimal 12 MB.");
+                inputEl.value = "";
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                pendingMedia = {
+                    kind: kind,
+                    name: file.name,
+                    dataUrl: reader.result,
+                    isObjectUrl: false,
+                    sizeText: sizeLabel
+                };
+                document.getElementById("mediaPreviewLabel").textContent = `Foto (${sizeLabel}): ${file.name}`;
+                document.getElementById("mediaPreviewStrip").classList.add("active");
+            };
+            reader.readAsDataURL(file);
+            inputEl.value = "";
+        }
+
+        function clearPendingMedia() {
+            pendingMedia = null;
+            document.getElementById("mediaPreviewStrip").classList.remove("active");
+            document.getElementById("mediaPreviewLabel").textContent = "";
+        }
+
+        function startReplyMessage(msgId) {
+            const found = chatMessages.find(m => m.id === msgId);
+            if (!found) return;
+            replyTargetMsg = found;
+            document.getElementById("replyTargetName").textContent = found.senderName;
+            document.getElementById("replyTargetPreview").textContent = found.text || (found.media ? `[${found.media.kind}]` : "");
+            document.getElementById("replyBanner").classList.add("active");
+            document.getElementById("chatInput").focus();
+        }
+
+        function cancelReply() {
+            replyTargetMsg = null;
+            document.getElementById("replyBanner").classList.remove("active");
+        }
+
+        function deleteChatMessage(msgId) {
+            chatMessages = chatMessages.filter(m => m.id !== msgId);
+            renderChatMessages();
+            if (chatChannel) {
+                chatChannel.postMessage({ type: "chat_delete", messageId: msgId });
+            }
+        }
+
+        function clearChatHistory() {
+            chatMessages = [];
+            cancelReply();
+            clearPendingMedia();
+            renderChatMessages();
+            if (chatChannel) {
+                chatChannel.postMessage({ type: "chat_clear" });
+            }
+        }
+
+        function isPureEmojiText(str) {
+            if (!str) return false;
+            const trimmed = str.trim();
+            if (!trimmed || trimmed.length > 12) return false;
+            return /^[\p{Extended_Pictographic}\p{Emoji_Component}\u200d\ufe0f\s]+$/u.test(trimmed);
+        }
+
+        function sendChatMessage() {
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if (!text && !pendingMedia) return;
+
+            const now = new Date();
+            const timeStr = now.getHours().toString().padStart(2, "0") + ":" + now.getMinutes().toString().padStart(2, "0");
+
+            const msgObj = {
+                id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                senderSession: sessionId,
+                senderName: userProfile.name || "Pengguna Lvory",
+                senderHandle: userProfile.handle || "@lvory_user",
+                senderAvatar: userProfile.avatar || DEFAULT_AVATAR,
+                text: text,
+                media: pendingMedia ? { ...pendingMedia } : null,
+                replyTo: replyTargetMsg ? {
+                    id: replyTargetMsg.id,
+                    senderName: replyTargetMsg.senderName,
+                    text: replyTargetMsg.text || (replyTargetMsg.media ? `[${replyTargetMsg.media.kind}]` : "")
+                } : null,
+                time: timeStr
+            };
+
+            chatMessages.push(msgObj);
+            input.value = "";
+            cancelReply();
+            clearPendingMedia();
+            document.getElementById("iosEmojiPicker").classList.remove("open");
+            document.getElementById("emojiPickerToggleBtn").classList.remove("active");
+
+            renderChatMessages();
+            if (chatChannel && !(msgObj.media && msgObj.media.isObjectUrl)) {
+                chatChannel.postMessage({ type: "chat_new", message: msgObj });
+            }
+        }
+
+        document.getElementById("chatInput").addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendChatMessage();
+        });
+
+        function renderChatMessages() {
+            const box = document.getElementById("chatMessagesBox");
+            if (!chatMessages.length) {
+                box.innerHTML = `
+                    <div class="chat-empty-state" id="chatEmptyState">
+                        <svg class="svg-icon" style="width:28px;height:28px;opacity:0.65;" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                        <div style="font-size:0.92rem;font-weight:600;">Belum ada pesan di Chat Global</div>
+                        <div style="font-size:0.78rem;">Kirim pesan teks, foto, video, atau emoji iOS pertama Anda.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            box.innerHTML = chatMessages.map(m => {
+                const isOwn = m.senderSession === sessionId;
+                const emojiClass = isPureEmojiText(m.text) && !m.media ? "chat-emoji-only" : "";
+                const replyHtml = m.replyTo
+                    ? `<div class="chat-reply-quote"><strong>${escapeHtml(m.replyTo.senderName)}</strong>: ${escapeHtml(m.replyTo.text)}</div>`
+                    : "";
+
+                let mediaHtml = "";
+                if (m.media && m.media.kind === "image") {
+                    mediaHtml = `<img src="${m.media.dataUrl}" class="chat-media-img" alt="Foto Chat" onclick="openImagePreviewModal('${m.media.dataUrl}')">`;
+                } else if (m.media && m.media.kind === "video") {
+                    mediaHtml = `<video src="${m.media.dataUrl}" class="chat-media-video" controls playsinline></video>`;
+                }
+
+                return `
+                    <div class="chat-msg-row ${isOwn ? "own" : ""}">
+                        <img src="${m.senderAvatar || DEFAULT_AVATAR}" class="chat-msg-avatar" alt="Avatar" onerror="this.src='${DEFAULT_AVATAR}'">
+                        <div class="chat-bubble-wrap">
+                            <div class="chat-sender-meta">
+                                <span><strong>${escapeHtml(m.senderName)}</strong> ${escapeHtml(m.senderHandle)}</span>
+                                <span>${escapeHtml(m.time)}</span>
+                            </div>
+                            <div class="chat-bubble">
+                                ${replyHtml}
+                                ${m.text ? `<div class="chat-text ${emojiClass}">${escapeHtml(m.text)}</div>` : ""}
+                                ${mediaHtml}
+                            </div>
+                            <div class="chat-msg-actions">
+                                <button type="button" class="chat-action-link" onclick="startReplyMessage('${m.id}')">
+                                    <svg class="svg-icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M9 17l-5-5 5-5"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                                    <span>Reply</span>
+                                </button>
+                                <button type="button" class="chat-action-link" onclick="deleteChatMessage('${m.id}')">
+                                    <svg class="svg-icon" style="width:12px;height:12px;" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                                    <span>Hapus</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            scrollChatToBottom();
+        }
+
+        function scrollChatToBottom() {
+            const box = document.getElementById("chatMessagesBox");
+            requestAnimationFrame(() => {
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+
+        function openImagePreviewModal(src) {
+            document.getElementById("previewModalImg").src = src;
+            document.getElementById("imagePreviewModal").classList.add("open");
+        }
+        function closeImagePreviewModal() {
+            document.getElementById("imagePreviewModal").classList.remove("open");
+        }
+
+        /* =========================================
+           SIDE DRAWER PENGATURAN & SUB-MENU KOTAK
+           ========================================= */
+        function openSettingsDrawer() {
+            document.getElementById("settingsDrawerBackdrop").classList.add("open");
+            renderSettingsDrawer();
+        }
+        function closeSettingsDrawer() {
+            document.getElementById("settingsDrawerBackdrop").classList.remove("open");
+        }
+        function handleBackdropClose(e) {
+            if (e.target.id === "settingsDrawerBackdrop") closeSettingsDrawer();
+        }
+        document.getElementById("openSettingsBtn").onclick = openSettingsDrawer;
+
+        function renderSettingsDrawer() {
+            document.getElementById("drawerTitle").textContent = "Pengaturan";
+            document.getElementById("drawerBackBtn").style.display = "none";
+
+            const menus = [
+                {
+                    id: "profile",
+                    title: "Profil Pengguna",
+                    desc: `${userProfile.name} (${userProfile.handle}) & foto`,
+                    icon: `<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`
+                },
+                {
+                    id: "apikeys",
+                    title: "API Keys Web",
+                    desc: "Kunci API web Lvory music, salin & buat ulang",
+                    icon: `<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 10.3-10.3"/><path d="m18 5 3 3"/></svg>`
+                },
+                {
+                    id: "features",
+                    title: "Tampilan & Fitur",
+                    desc: "Tema Obsidian/Alabaster, animasi vinyl & cache",
+                    icon: `<svg class="svg-icon" viewBox="0 0 24 24"><line x1="4" y1="6" x2="20" y2="6"/><circle cx="9" cy="6" r="2"/><line x1="4" y1="12" x2="20" y2="12"/><circle cx="15" cy="12" r="2"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="11" cy="18" r="2"/></svg>`
+                },
+                {
+                    id: "channel",
+                    title: "Saluran Developer",
+                    desc: "Saluran resmi WhatsApp Arzyynotdev",
+                    icon: `<svg class="svg-icon" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>`
+                },
+                {
+                    id: "credits",
+                    title: "Credits & Laporan",
+                    desc: `Developer ${DEVELOPER_NAME} & WA ${DEVELOPER_WA}`,
+                    icon: `<svg class="svg-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4"/><circle cx="12" cy="8" r="1" class="svg-icon-fill"/></svg>`
+                }
+            ];
+
+            document.getElementById("drawerBody").innerHTML = `
+                <div class="menu-box-list">
+                    ${menus.map(m => `
+                        <button type="button" class="menu-box-btn" onclick="openSettingsSubpanel('${m.id}')">
+                            <div class="menu-box-left">
+                                <div class="menu-box-icon">${m.icon}</div>
+                                <div>
+                                    <div class="menu-box-title">${m.title}</div>
+                                    <div class="menu-box-desc">${escapeHtml(m.desc)}</div>
+                                </div>
+                            </div>
+                            <svg class="svg-icon" style="width:16px;height:16px;opacity:0.65;" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+                        </button>
+                    `).join("")}
+                </div>
+            `;
+        }
+
+        function openSettingsSubpanel(panelId) {
+            document.getElementById("drawerBackBtn").style.display = "inline-flex";
+            const body = document.getElementById("drawerBody");
+
+            if (panelId === "profile") {
+                document.getElementById("drawerTitle").textContent = "Profil Pengguna";
+                body.innerHTML = `
+                    <div class="subpanel-card">
+                        <div class="profile-avatar-row">
+                            <img id="editAvatarPreview" src="${userProfile.avatar || DEFAULT_AVATAR}" alt="Foto Profil" class="profile-avatar-lg" onerror="this.src='${DEFAULT_AVATAR}'">
+                            <div>
+                                <div style="font-size:0.86rem;font-weight:700;">Foto Profil</div>
+                                <button type="button" class="action-pill" style="margin-top:6px;" onclick="document.getElementById('profilePhotoInput').click()">
+                                    <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m21 15-5-5L5 20"/></svg>
+                                    <span>Pilih Foto</span>
+                                </button>
+                                <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfileAvatarUpload(this)">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="field-label" for="profileNameInput">Nama Pengguna</label>
+                            <input type="text" id="profileNameInput" class="field-input" value="${escapeAttr(userProfile.name)}">
+                        </div>
+                        <div>
+                            <label class="field-label" for="profileHandleInput">ID Pengguna (@id)</label>
+                            <input type="text" id="profileHandleInput" class="field-input" value="${escapeAttr(userProfile.handle)}">
+                        </div>
+                        <div class="btn-row">
+                            <button type="button" class="action-pill primary" onclick="saveUserProfile()">Simpan Profil</button>
+                            <button type="button" class="action-pill" onclick="resetUserProfileAvatar()">Reset Foto</button>
+                        </div>
+                    </div>
+                `;
+            } else if (panelId === "apikeys") {
+                document.getElementById("drawerTitle").textContent = "API Keys Web";
+                const masked = webApiKey.slice(0, 12) + "••••••••••••••••••••";
+                body.innerHTML = `
+                    <div class="subpanel-card">
+                        <div style="font-size:0.86rem;font-weight:700;">Kunci API Web Lvory music</div>
+                        <div style="font-size:0.75rem;color:var(--text-secondary);">API key lokal untuk autentikasi sesi web &amp; integrasi aplikasi.</div>
+                        <div class="apikey-box" id="apiKeyDisplayBox">${apiKeyRevealed ? escapeHtml(webApiKey) : escapeHtml(masked)}</div>
+                        <div class="btn-row">
+                            <button type="button" class="action-pill" onclick="toggleRevealApiKey()">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                                <span>${apiKeyRevealed ? "Sembunyikan" : "Tampilkan"}</span>
+                            </button>
+                            <button type="button" class="action-pill primary" onclick="copyWebApiKey()">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span>Salin Key</span>
+                            </button>
+                            <button type="button" class="action-pill" onclick="regenerateWebApiKey()">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                                <span>Buat Ulang</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (panelId === "features") {
+                document.getElementById("drawerTitle").textContent = "Tampilan & Fitur";
+                const isLight = document.body.classList.contains("light-mode");
+                body.innerHTML = `
+                    <div class="subpanel-card">
+                        <div class="setting-toggle-row">
+                            <div>
+                                <div style="font-size:0.86rem;font-weight:700;">Mode Kontras</div>
+                                <div style="font-size:0.74rem;color:var(--text-secondary);">Obsidian Gelap atau Alabaster Terang</div>
+                            </div>
+                            <button type="button" class="switch-btn ${isLight ? "on" : ""}" onclick="document.getElementById('themeToggle').click(); openSettingsSubpanel('features');">
+                                ${isLight ? "Alabaster" : "Obsidian"}
+                            </button>
+                        </div>
+                        <div class="setting-toggle-row" style="padding-top:8px;border-top:1px solid var(--glass-border);">
+                            <div>
+                                <div style="font-size:0.86rem;font-weight:700;">Animasi Putaran Vinyl</div>
+                                <div style="font-size:0.74rem;color:var(--text-secondary);">Putar piringan saat lagu berjalan</div>
+                            </div>
+                            <button type="button" class="switch-btn ${appPrefs.vinylSpin ? "on" : ""}" onclick="toggleVinylPref()">
+                                ${appPrefs.vinylSpin ? "Aktif" : "Nonaktif"}
+                            </button>
+                        </div>
+                        <div style="padding-top:8px;border-top:1px solid var(--glass-border);">
+                            <button type="button" class="action-pill" onclick="clearSavedLyricsCache()">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                                <span>Hapus Cache Lirik Manual</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            } else if (panelId === "channel") {
+                document.getElementById("drawerTitle").textContent = "Saluran Developer";
+                body.innerHTML = `
+                    <div class="subpanel-card">
+                        <div style="font-size:0.88rem;font-weight:700;">Saluran Resmi ${DEVELOPER_NAME}</div>
+                        <div style="font-size:0.78rem;color:var(--text-secondary);line-height:1.5;">
+                            Ikuti informasi pembaruan fitur, rilis versi baru, dan pengumuman resmi Lvory music di saluran WhatsApp developer.
+                        </div>
+                        <div class="apikey-box">${escapeHtml(DEVELOPER_CHANNEL)}</div>
+                        <div class="btn-row">
+                            <a href="${escapeAttr(DEVELOPER_CHANNEL)}" target="_blank" rel="noopener noreferrer" class="action-pill primary">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="m15 3 6 6"/><path d="M10 14 21 3"/></svg>
+                                <span>Buka Saluran WhatsApp</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            } else if (panelId === "credits") {
+                document.getElementById("drawerTitle").textContent = "Credits & Laporan";
+                const waUrl = `https://wa.me/62${DEVELOPER_WA.slice(1)}?text=${encodeURIComponent("Halo " + DEVELOPER_NAME + ", saya ingin menyampaikan laporan terkait Lvory music.")}`;
+                body.innerHTML = `
+                    <div class="subpanel-card">
+                        <div style="font-size:0.92rem;font-weight:700;">Lvory music</div>
+                        <div style="font-size:0.8rem;color:var(--text-secondary);line-height:1.55;">
+                            Dibuat oleh Developer Indonesia <strong>${DEVELOPER_NAME}</strong>.
+                        </div>
+                        <div style="padding-top:8px;border-top:1px solid var(--glass-border);font-size:0.78rem;color:var(--text-secondary);">
+                            Kontak Laporan WhatsApp: <strong style="color:var(--text-primary);">${DEVELOPER_WA}</strong>
+                        </div>
+                        <div class="btn-row">
+                            <a href="${escapeAttr(waUrl)}" target="_blank" rel="noopener noreferrer" class="action-pill primary">
+                                <svg class="svg-icon" style="width:14px;height:14px;" viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                                <span>Kirim Laporan WA</span>
+                            </a>
+                            <a href="${escapeAttr(DEVELOPER_CHANNEL)}" target="_blank" rel="noopener noreferrer" class="action-pill">
+                                <span>Saluran Developer</span>
+                            </a>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function handleProfileAvatarUpload(inputEl) {
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement("canvas");
+                    const size = 180;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const ctx = canvas.getContext("2d");
+                    const minSide = Math.min(img.width, img.height);
+                    const sx = (img.width - minSide) / 2;
+                    const sy = (img.height - minSide) / 2;
+                    ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+                    const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+                    document.getElementById("editAvatarPreview").src = dataUrl;
+                    userProfile.avatar = dataUrl;
+                };
+                img.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+            inputEl.value = "";
+        }
+
+        function resetUserProfileAvatar() {
+            userProfile.avatar = DEFAULT_AVATAR;
+            document.getElementById("editAvatarPreview").src = DEFAULT_AVATAR;
+        }
+
+        function saveUserProfile() {
+            const nameVal = (document.getElementById("profileNameInput").value || "").trim() || "Pengguna Lvory";
+            let handleVal = (document.getElementById("profileHandleInput").value || "").trim() || "@lvory_user";
+            if (!handleVal.startsWith("@")) handleVal = "@" + handleVal;
+
+            userProfile.name = nameVal;
+            userProfile.handle = handleVal;
+            localStorage.setItem("lvory_profile", JSON.stringify(userProfile));
+            applyProfileToUI();
+            announcePresence();
+            alert("Profil berhasil disimpan.");
+        }
+
+        function toggleRevealApiKey() {
+            apiKeyRevealed = !apiKeyRevealed;
+            openSettingsSubpanel("apikeys");
+        }
+
+        function copyWebApiKey() {
+            navigator.clipboard?.writeText(webApiKey).catch(() => {});
+            alert("API Key Web Lvory music disalin.");
+        }
+
+        function regenerateWebApiKey() {
+            webApiKey = generateWebApiKey();
+            localStorage.setItem("lvory_web_apikey", webApiKey);
+            apiKeyRevealed = true;
+            openSettingsSubpanel("apikeys");
+        }
+
+        function toggleVinylPref() {
+            appPrefs.vinylSpin = !appPrefs.vinylSpin;
+            localStorage.setItem("lvory_prefs", JSON.stringify(appPrefs));
+            applyVinylSpinPreference();
+            openSettingsSubpanel("features");
+        }
+
+        function clearSavedLyricsCache() {
+            customLyrics = {};
+            localStorage.removeItem("lvory_lyrics");
+            alert("Cache lirik manual telah dibersihkan.");
+        }
+
+        /* =========================================
+           UTILITAS ESCAPE HTML
+           ========================================= */
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+        function escapeAttr(str) {
+            return escapeHtml(str).replace(/'/g, "&#39;");
+        }
+
+        applyVinylSpinPreference();
+        initDiscoverCatalog();
+    </script>
+</body>
+</html>
